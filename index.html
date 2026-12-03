@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interessekaart autodelen GMR</title>
+<meta name="description" content="Interessescan autodelen in de Groene Metropoolregio Arnhem-Nijmegen: belangstelling per postcode en clusters op loopafstand (voorbeelddata).">
+<style>
+  :root {
+    --color-fg: #1f1e1d; --color-fg-muted: #6b6a66; --color-bg: #faf9f5; --color-panel: #ffffff; --color-border-line: #e3e1d9;
+    --color-ok: #2e8b57; --color-warn: #d9822b;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; --font-serif: Georgia, 'Times New Roman', serif;
+    --fs-caption: 12px; --fs-body: 14px; --fs-heading: 16px; --fs-title: 28px;
+    --gap-xs: 4px; --gap-sm: 8px; --gap-md: 12px; --gap-lg: 20px;
+    --pad-xs: 4px; --pad-sm: 8px; --pad-lg: 16px; --radius: 8px;
+    --popover: #fff; --shadow: 0 4px 12px rgba(0,0,0,.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --color-fg: #f0eee6; --color-fg-muted: #a8a69e; --color-bg: #1f1e1d; --color-panel: #2a2927; --color-border-line: #3d3c39; --color-ok: #4fb67d; --color-warn: #e89a4c; --popover: #33322f; --shadow: 0 4px 12px rgba(0,0,0,.5); }
+  }
+  html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--fs-body); }
+  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
+  .ik { display: grid; gap: var(--gap-lg); }
+  .ik-head h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-title); margin: 0 0 var(--gap-xs); }
+  .ik-head p { margin: 0; color: var(--color-fg-muted); line-height: 1.45; }
+  .ik-head p b { font-weight: 600; color: var(--color-fg); }
+  .ik-note { margin: 0; font-size: var(--fs-caption); color: var(--color-fg-muted); border: 1px dashed var(--color-border-line); border-radius: var(--radius); padding: var(--pad-xs) var(--pad-sm); line-height: 1.45; }
+  .ik-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--gap-md); }
+  .ik-tile, .ik-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); padding: var(--pad-lg); min-width: 0; }
+  .ik-tile span { display: block; font-size: var(--fs-caption); color: var(--color-fg-muted); }
+  .ik-tile b { display: block; font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-title); font-variant-numeric: tabular-nums; margin-top: var(--gap-xs); }
+  .ik-card h2 { font-size: var(--fs-heading); font-weight: 600; margin: 0; }
+  .ik-card > p { margin: var(--gap-xs) 0 var(--gap-md); font-size: var(--fs-caption); color: var(--color-fg-muted); line-height: 1.45; }
+  .ik-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); justify-content: space-between; }
+  .ik-toggle { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--radius); overflow: hidden; }
+  .ik-toggle button { font: inherit; font-size: var(--fs-caption); padding: var(--pad-xs) var(--pad-sm); background: transparent; color: var(--color-fg-muted); border: 0; cursor: pointer; }
+  .ik-toggle button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
+  .ik-picked { font: inherit; font-size: var(--fs-caption); padding: var(--pad-xs) var(--pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
+  .ik-picked[hidden] { display: none; }
+  .ik-map { position: relative; min-height: 26rem; margin-top: var(--gap-md); color: var(--color-fg-muted); }
+  .ik-map svg { display: block; }
+  .ik-map path.hx, .ik-map circle.hx { cursor: pointer; }
+  .ik-tip { position: absolute; pointer-events: none; background: var(--popover); border: 1px solid var(--color-border-line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--pad-xs) var(--pad-sm); font-size: var(--fs-caption); white-space: nowrap; color: var(--color-fg); z-index: 2; }
+  .ik-tip .t { color: var(--color-fg-muted); }
+  .ik-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); font-size: var(--fs-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; margin-top: var(--gap-sm); }
+  .ik-legend i { display: block; width: 10rem; max-width: 40vw; height: .5rem; border-radius: var(--radius); }
+  .ik-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--gap-md); }
+  .ik-scroll { max-height: 26rem; overflow: auto; }
+  .ik table { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
+  .ik th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: 600; color: var(--color-fg-muted); padding: var(--pad-xs); border-bottom: 1px solid var(--color-border-line); }
+  .ik td { padding: var(--pad-xs); border-bottom: 1px solid var(--color-border-line); }
+  .ik td.n, .ik th.n { text-align: right; }
+  #clusters tbody tr { cursor: pointer; }
+  .ik tbody tr.sel td { background: var(--color-bg); font-weight: 600; }
+  .ik tr.tot td { font-weight: 600; border-top: 1px solid var(--color-fg-muted); }
+  .ik-status { display: inline-block; padding: 0 var(--pad-xs); border-radius: var(--radius); font-size: var(--fs-caption); white-space: nowrap; }
+  .ik-status.k { color: var(--color-ok); border: 1px solid currentColor; }
+  .ik-status.w { color: var(--color-warn); border: 1px solid currentColor; }
+  .ik-q { margin-top: var(--gap-md); }
+  .ik-q h3 { font-size: var(--fs-caption); font-weight: 600; margin: 0 0 var(--gap-xs); }
+  .ik-scope { font-weight: 600; }
+  .ik-huis { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-md); font-size: var(--fs-caption); color: var(--color-fg-muted); margin-top: var(--gap-sm); }
+  .ik-huis[hidden] { display: none; }
+  .ik-huis span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
+  .ik-huis i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; }
+  .ik-huis .ja { background: var(--color-ok); } .ik-huis .mis { background: var(--color-warn); } .ik-huis .nee { background: var(--color-fg-muted); }
+  .ik-huis .kar { border: 2px solid var(--color-fg); }
+  .ik-gebied { display: flex; align-items: center; gap: var(--gap-sm); font-size: var(--fs-caption); color: var(--color-fg-muted); }
+  .ik-select { font: inherit; font-size: var(--fs-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); padding: var(--pad-xs) var(--pad-sm); }
+  footer { font-size: var(--fs-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main class="ik">
+  <header class="ik-head" id="kop">
+    <h1>Interessescan autodelen, GMR</h1>
+    <p>Het grootste cluster in <b data-draw="gebied-naam">—</b> ligt in <b data-draw="top-kern">—</b>: <b data-draw="top-bel">—</b> belangstellende huishoudens op loopafstand van één punt, van wie <b data-draw="top-kar">—</b> willen helpen het op te zetten en <b data-draw="top-komen">—</b> zeggen naar een bijeenkomst te komen. Er zijn <b data-draw="top-kans">—</b> kansrijke clusters.</p>
+  </header>
+
+  <p class="ik-note">Voorbeelddata: fictieve reacties in de vorm van de vragenlijst van 2 november 2026 (e-mailadres en open antwoorden niet opgenomen), voor de acht gemeenten die belangstelling hebben getoond. Aangenomen is circa 200 reacties in Overbetuwe en hetzelfde responspercentage (ruim 0,8 procent van de adressen) elders, samen circa 800. Elke reactie telt als één huishouden en staat op het midden van zijn postcode 6. Adressen en postcodes zijn echt (BAG).</p>
+
+  <label class="ik-gebied" id="gebied">Gemeente
+  <select class="ik-select" aria-label="Gemeente">
+    <option value="">Alle acht gemeenten</option>
+    <option value="Overbetuwe">Overbetuwe</option>
+    <option value="Wijchen">Wijchen</option>
+    <option value="Beuningen">Beuningen</option>
+    <option value="Duiven">Duiven</option>
+    <option value="Druten">Druten</option>
+    <option value="Westervoort">Westervoort</option>
+    <option value="Doesburg">Doesburg</option>
+    <option value="Mook en Middelaar">Mook en Middelaar</option>
+  </select></label>
+
+  <section class="ik-tiles" id="kerncijfers">
+    <div class="ik-tile"><span>Reacties</span><b data-draw="kpi-resp">—</b></div>
+    <div class="ik-tile"><span>Belangstellende huishoudens</span><b data-draw="kpi-bel">—</b></div>
+    <div class="ik-tile"><span>Kartrekkers (vraag 12)</span><b data-draw="kpi-kar">—</b></div>
+    <div class="ik-tile"><span>Kansrijke clusters</span><b data-draw="kpi-kans">—</b></div>
+    <div class="ik-tile"><span>Clusters om warm te houden</span><b data-draw="kpi-warm">—</b></div>
+  </section>
+
+  <section class="ik-card" id="kaart">
+    <div class="ik-bar">
+      <h2>Clusters op loopafstand</h2>
+      <div class="ik-toggle" role="group" aria-label="Postcodeniveau">
+        <button type="button" data-niveau="pc4" aria-pressed="true">Postcode 4</button>
+        <button type="button" data-niveau="pc6" aria-pressed="false">Postcode 6</button>
+      </div>
+    </div>
+    <p>Een cirkel is een cluster: belangstellende huishoudens die binnen de geaccepteerde loopafstand van een gezamenlijke standplaats voor de deelauto wonen. Groen is kansrijk, oranje gestippeld warm houden; het getal is het aantal huishoudens. De kleur van een postcode 4-vlak is het totaal aantal belangstellenden in die postcode; bij postcode 6 per postcode 6-vlak (een stip voor een nieuwe postcode zonder CBS-vlak). Klik op een cluster om in te zoomen en de huishoudens die erbij horen te zien; klik op een vlak om de antwoorden van die postcode te zien.</p>
+    <button type="button" class="ik-picked" hidden><span data-draw="picked">—</span> ×</button>
+    <div class="ik-map" data-draw="kaart">Kaart laden…</div>
+    <div class="ik-legend" data-draw="legenda"></div>
+    <div class="ik-huis" id="huishoudens" hidden>
+      <span><b>Huishoudens in dit cluster, naar vraag 13 (bijeenkomst):</b></span>
+      <span><i class="ja"></i>Komt</span>
+      <span><i class="mis"></i>Misschien</span>
+      <span><i class="nee"></i>Komt niet</span>
+      <span><i class="kar"></i>Kartrekker (vraag 12)</span>
+      <span>Staan op het midden van hun postcode 6; meerdere in één postcode liggen in een kringetje.</span>
+    </div>
+  </section>
+
+  <div class="ik-grid">
+    <section class="ik-card" id="clusters">
+      <h2>Clusters</h2>
+      <p>Vuistregel uit het procesvoorstel, op loopafstand: <span data-draw="regel">—</span>. Een huishouden telt in één cluster. Geen harde drempel: weeg ook de kartrekkers en wie naar een bijeenkomst wil komen (de verwachte opkomst).</p>
+      <div class="ik-scroll">
+        <table>
+          <thead><tr>
+            <th>Cluster</th><th>Kern</th><th class="n">Huis&shy;houdens</th><th class="n">Ja, zeker</th><th class="n">Kar&shy;trekkers</th><th class="n">Komen naar avond</th><th>Status</th>
+          </tr></thead>
+          <tbody data-draw="tabel"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ik-card" id="opkomst">
+      <h2>Verwachte opkomst bewonersavond</h2>
+      <p>Per gemeente en dorpskern: belangstellende huishoudens (vraag 6 ja) en hoeveel daarvan zeggen naar een bijeenkomst te komen (vraag 13). Handig om te kiezen waar een avond loont en hoe groot de zaal moet zijn.</p>
+      <div class="ik-scroll">
+        <table>
+          <thead><tr>
+            <th>Kern</th><th class="n">Belang&shy;stellend</th><th class="n">Komt</th><th class="n">Mis&shy;schien</th><th class="n">Kar&shy;trekkers</th>
+          </tr></thead>
+          <tbody data-draw="opkomst"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ik-card" id="antwoorden">
+      <h2>Antwoorden: <span class="ik-scope" data-draw="scope">—</span></h2>
+      <p>Aantal reacties per antwoord, volgens de vragenlijst van 2 november. Vraag 7 tot en met 11 alleen voor wie bij vraag 6 ja zei.</p>
+      <div data-draw="vragen" style="min-height: 20rem"></div>
+    </section>
+  </div>
+
+  <footer>
+    Bronnen: postcode- en gemeentegrenzen CBS 2024 (via PDOK), adressen BAG (open dataset Nederlandse adressen en postcodes). Gemeentegrenzen zijn samengesteld uit postcodevlakken en wijken op enkele plekken iets af van de officiële grens. Afstanden zijn hemelsbreed.
+    Groene Metropoolregio Arnhem-Nijmegen, programma Slim &amp; Schoon Onderweg.
+  </footer>
+</main>
+<script src="js/d3.min.js"></script>
+<script src="data/antwoorden_interessescan.js"></script>
+<script src="data/adressen_pc6.js"></script>
+<script src="data/pc4_vlakken.js"></script>
+<script src="data/pc6_vlakken.js"></script>
+<script src="data/gemeenten.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/kaart.js"></script>
+</body>
+</html>
