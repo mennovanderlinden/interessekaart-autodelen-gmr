@@ -70,6 +70,13 @@
       geladen = true; cache = {}; breedte = window.innerWidth;
       document.documentElement.classList.add('geladen');
       run();
+      // Deelauto's live uit de deelautokaart GMR (zelfde bron als de mobiliteitskaart)
+      const v = new Date().toISOString().slice(0, 13);
+      for (const u of ['https://mennovanderlinden.github.io/Deelautogmr/data.json', 'https://raw.githubusercontent.com/mennovanderlinden/Deelautogmr/main/data.json']) {
+        try { const r = await fetch(u + '?v=' + v, { cache: 'no-cache' }); if (r.ok) { ruw.deelautos = await r.json(); break; } } catch (e) {}
+      }
+      if (!ruw.deelautos) ruw.deelautos = { fout: true };
+      cache = {}; run();
     } catch (e) {
       document.querySelectorAll('.ik-map').forEach((el) => { el.textContent = 'De kaartgegevens konden niet worden geladen (' + e.message + ').'; });
     }

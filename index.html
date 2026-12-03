@@ -1,85 +1,143 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Interessekaart autodelen GMR</title>
-<meta name="description" content="Interessescan autodelen in de Groene Metropoolregio Arnhem-Nijmegen: belangstelling per postcode en clusters op loopafstand (voorbeelddata).">
+<title>Interesse in autodelen en deelauto's GMR | Gedragsbeweging</title>
+<meta name="description" content="Interessescan autodelen in de Groene Metropoolregio Arnhem-Nijmegen: belangstelling per postcode, clusters op loopafstand en de bestaande deelauto's (voorbeelddata).">
+<meta name="author" content="Menno van der Linden">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#005f65">
+<link rel="icon" type="image/png" href="https://gedragsbeweging.nl/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
-  :root {
-    --color-fg: #1f1e1d; --color-fg-muted: #6b6a66; --color-bg: #faf9f5; --color-panel: #ffffff; --color-border-line: #e3e1d9;
-    --color-ok: #2e8b57; --color-warn: #d9822b;
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; --font-serif: Georgia, 'Times New Roman', serif;
-    --fs-caption: 12px; --fs-body: 14px; --fs-heading: 16px; --fs-title: 28px;
-    --gap-xs: 4px; --gap-sm: 8px; --gap-md: 12px; --gap-lg: 20px;
-    --pad-xs: 4px; --pad-sm: 8px; --pad-lg: 16px; --radius: 8px;
-    --popover: #fff; --shadow: 0 4px 12px rgba(0,0,0,.12);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --color-fg: #f0eee6; --color-fg-muted: #a8a69e; --color-bg: #1f1e1d; --color-panel: #2a2927; --color-border-line: #3d3c39; --color-ok: #4fb67d; --color-warn: #e89a4c; --popover: #33322f; --shadow: 0 4px 12px rgba(0,0,0,.5); }
-  }
-  html, body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-sans); font-size: var(--fs-body); }
-  main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 40px; }
-  .ik { display: grid; gap: var(--gap-lg); }
-  .ik-head h1 { font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-title); margin: 0 0 var(--gap-xs); }
-  .ik-head p { margin: 0; color: var(--color-fg-muted); line-height: 1.45; }
-  .ik-head p b { font-weight: 600; color: var(--color-fg); }
-  .ik-note { margin: 0; font-size: var(--fs-caption); color: var(--color-fg-muted); border: 1px dashed var(--color-border-line); border-radius: var(--radius); padding: var(--pad-xs) var(--pad-sm); line-height: 1.45; }
-  .ik-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--gap-md); }
-  .ik-tile, .ik-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); padding: var(--pad-lg); min-width: 0; }
-  .ik-tile span { display: block; font-size: var(--fs-caption); color: var(--color-fg-muted); }
-  .ik-tile b { display: block; font-family: var(--font-serif); font-weight: 400; font-size: var(--fs-title); font-variant-numeric: tabular-nums; margin-top: var(--gap-xs); }
-  .ik-card h2 { font-size: var(--fs-heading); font-weight: 600; margin: 0; }
-  .ik-card > p { margin: var(--gap-xs) 0 var(--gap-md); font-size: var(--fs-caption); color: var(--color-fg-muted); line-height: 1.45; }
-  .ik-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); justify-content: space-between; }
-  .ik-toggle { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--radius); overflow: hidden; }
-  .ik-toggle button { font: inherit; font-size: var(--fs-caption); padding: var(--pad-xs) var(--pad-sm); background: transparent; color: var(--color-fg-muted); border: 0; cursor: pointer; }
-  .ik-toggle button[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); }
-  .ik-picked { font: inherit; font-size: var(--fs-caption); padding: var(--pad-xs) var(--pad-sm); border: 1px solid var(--color-border-line); border-radius: var(--radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; }
-  .ik-picked[hidden] { display: none; }
-  .ik-map { position: relative; min-height: 26rem; margin-top: var(--gap-md); color: var(--color-fg-muted); }
-  .ik-map svg { display: block; }
-  .ik-map path.hx, .ik-map circle.hx { cursor: pointer; }
-  .ik-tip { position: absolute; pointer-events: none; background: var(--popover); border: 1px solid var(--color-border-line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--pad-xs) var(--pad-sm); font-size: var(--fs-caption); white-space: nowrap; color: var(--color-fg); z-index: 2; }
-  .ik-tip .t { color: var(--color-fg-muted); }
-  .ik-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-sm); font-size: var(--fs-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; margin-top: var(--gap-sm); }
-  .ik-legend i { display: block; width: 10rem; max-width: 40vw; height: .5rem; border-radius: var(--radius); }
-  .ik-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--gap-md); }
-  .ik-scroll { max-height: 26rem; overflow: auto; }
-  .ik table { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); font-variant-numeric: tabular-nums; }
-  .ik th { position: sticky; top: 0; background: var(--color-panel); text-align: left; font-weight: 600; color: var(--color-fg-muted); padding: var(--pad-xs); border-bottom: 1px solid var(--color-border-line); }
-  .ik td { padding: var(--pad-xs); border-bottom: 1px solid var(--color-border-line); }
-  .ik td.n, .ik th.n { text-align: right; }
-  #clusters tbody tr { cursor: pointer; }
-  .ik tbody tr.sel td { background: var(--color-bg); font-weight: 600; }
-  .ik tr.tot td { font-weight: 600; border-top: 1px solid var(--color-fg-muted); }
-  .ik-status { display: inline-block; padding: 0 var(--pad-xs); border-radius: var(--radius); font-size: var(--fs-caption); white-space: nowrap; }
-  .ik-status.k { color: var(--color-ok); border: 1px solid currentColor; }
-  .ik-status.w { color: var(--color-warn); border: 1px solid currentColor; }
-  .ik-q { margin-top: var(--gap-md); }
-  .ik-q h3 { font-size: var(--fs-caption); font-weight: 600; margin: 0 0 var(--gap-xs); }
-  .ik-scope { font-weight: 600; }
-  .ik-huis { display: flex; flex-wrap: wrap; gap: var(--gap-xs) var(--gap-md); font-size: var(--fs-caption); color: var(--color-fg-muted); margin-top: var(--gap-sm); }
-  .ik-huis[hidden] { display: none; }
-  .ik-huis span { display: inline-flex; align-items: center; gap: var(--gap-xs); }
-  .ik-huis i { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; }
-  .ik-huis .ja { background: var(--color-ok); } .ik-huis .mis { background: var(--color-warn); } .ik-huis .nee { background: var(--color-fg-muted); }
-  .ik-huis .kar { border: 2px solid var(--color-fg); }
-  .ik-gebied { display: flex; align-items: center; gap: var(--gap-sm); font-size: var(--fs-caption); color: var(--color-fg-muted); }
-  .ik-select { font: inherit; font-size: var(--fs-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--radius); padding: var(--pad-xs) var(--pad-sm); }
-  footer { font-size: var(--fs-caption); color: var(--color-fg-muted); line-height: 1.5; }
-  footer a { color: inherit; }
+:root{--bg:#fff;--ink:#14161a;--soft:#5b6266;--rule:#dfe5e6;--teal:#005f65;--gw:#c8262c;--mw:#2457c5;--sn:#e07b10;--panel:#f6f8f8;--ok:#1d8a4e;--warm:#e3a21a;
+--color-fg:#14161a;--color-fg-muted:#5b6266;--color-bg:#fff;--color-panel:#fff;--color-border-line:#dfe5e6;--color-ok:#1d8a4e;--color-warn:#c27c0e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px max(4vw,16px) 12px;max-width:1240px;margin:0 auto}
+h1{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:clamp(24px,3.2vw,38px);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--soft);font-size:15px;max-width:80ch}
+.demo{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#7a4b00;background:#fff4dd;border:1px solid #f0d49a;border-radius:4px;padding:1px 7px}
+.zoekbalk{max-width:1240px;margin:0 auto;padding:4px max(4vw,16px) 14px}
+.zoek{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto;gap:8px;align-items:end}
+.zoek label{display:grid;gap:3px;font-size:13px;color:var(--soft);font-weight:500}
+.zoek input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #c9d1d3;border-radius:8px;background:#fff;color:var(--ink);min-height:44px;width:100%}
+.zoek button{font:inherit;font-weight:600;font-size:15px;padding:10px 18px;border:0;border-radius:8px;background:var(--teal);color:#fff;cursor:pointer;min-height:44px}
+@media (max-width:640px){.zoek{grid-template-columns:1fr 1fr}.zoek label:first-child{grid-column:1/-1}}
+.zoek-uit{margin-top:10px;border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:var(--panel);font-size:14px}
+.zoek-uit[hidden]{display:none}
+.zoek-uit p{margin:0 0 6px}
+.zoek-uit .k,.adr-noot{color:var(--soft)}
+.adr-noot{font-size:12px;margin-top:8px!important}
+.adr-lijst{list-style:none;margin:6px 0;padding:0;display:grid;gap:4px}
+.adr-lijst li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:6px 10px}
+.adr-lijst small{display:block;color:var(--soft);font-size:12px}
+.adr-m{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.adr-sw{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.adr-sw.gw{background:var(--gw)}.adr-sw.mw{background:var(--mw)}.adr-sw.sn{background:var(--sn)}.adr-sw.ini{background:var(--teal);border-radius:2px;transform:rotate(45deg)}
+.adr-keus{margin:4px 0 0;padding-left:18px}
+.linkknop{font:inherit;background:none;border:0;padding:0;color:var(--teal);text-decoration:underline;cursor:pointer;font-weight:600}
+.kaartbalk{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+#map{width:100%;height:min(78vh,820px);min-height:420px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:#eef2f2}
+main{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 8px}
+h2{font-size:18px;margin:22px 0 8px}
+.leaflet-container{font:14px/1.45 Inter,system-ui,sans-serif}
+.ic{display:grid;place-items:center;border:1.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);border-radius:50%}
+.ic svg{width:78%;height:78%;display:block}
+.lowz .ic.car{transform:scale(.6)}.lowz .ic.car svg{display:none}
+.ini-ic{width:18px;height:18px;transform:rotate(45deg);border-radius:3px;background:var(--teal);border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.ini-ic.open{background:#fff;border-color:var(--teal)}
+.cl-n{display:grid;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:700;font-size:13px;box-shadow:0 1px 4px rgba(0,0,0,.35);font-variant-numeric:tabular-nums;cursor:pointer}
+.huis-ic{width:22px;height:22px;background:var(--ink);border:2.5px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.leaflet-popup-content{margin:12px 14px;min-width:220px;max-width:300px}
+.pop h3{margin:0 0 2px;font-size:15px;line-height:1.3}
+.pop .k{color:var(--soft);font-size:13px;margin:0 0 6px}
+.pop .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:4px;padding:1px 6px;margin-bottom:6px}
+.legend{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-bottom:10px}
+.legend label{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;min-height:44px}
+.legend input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.legend .n{font-variant-numeric:tabular-nums;font-weight:600}
+.legend small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.legend .swi{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;justify-self:center}
+.legend .swi svg{width:80%;height:80%}
+.legend .swi.ini{width:15px;height:15px;border-radius:3px;transform:rotate(45deg);background:var(--teal)}
+.scale{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin:2px 0 10px;align-items:center}
+.scale>span{display:inline-flex;align-items:center;gap:6px}
+.scale .c{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor}
+.ik-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.ik-legend i{display:block;width:10rem;max-width:40vw;height:.55rem;border-radius:6px}
+.ik-huis{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--soft);margin:6px 0 0}
+.ik-huis[hidden]{display:none}
+.ik-huis span{display:inline-flex;align-items:center;gap:5px}
+.ik-huis i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%}
+.ik-huis .ja{background:var(--ok)}.ik-huis .mis{background:var(--warm)}.ik-huis .nee{background:#8c9497}.ik-huis .kar{border:2px solid var(--ink)}
+.ik-gebied{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}
+.ik-select{font:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid #c9d1d3;border-radius:8px;padding:7px 10px;min-height:40px}
+.ik-toggle{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden}
+.ik-toggle button{font:inherit;font-size:13px;padding:7px 14px;background:#fff;color:var(--soft);border:0;cursor:pointer;min-height:38px}
+.ik-toggle button[aria-pressed="true"]{background:var(--teal);color:#fff}
+.ik-picked{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--teal);border-radius:999px;background:#fff;color:var(--teal);cursor:pointer;min-height:38px;font-weight:600}
+.ik-picked[hidden]{display:none}
+.ik-head-p{margin:0 0 12px;color:var(--soft);font-size:15px;max-width:90ch}
+.ik-head-p b{color:var(--ink)}
+.ik-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:10px}
+.ik-tile{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;background:#fff}
+.ik-tile span{display:block;font-size:13px;color:var(--soft)}
+.ik-tile b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.ik-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30rem),1fr));gap:12px;margin-top:14px}
+.ik-card{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;background:#fff}
+.ik-card>h3{font-size:16px;margin:0}
+.ik-card>p{margin:4px 0 10px;font-size:13px;color:var(--soft)}
+.ik-scroll{max-height:26rem;overflow:auto}
+.ik table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.ik th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:600;color:var(--soft);padding:6px 8px;border-bottom:1px solid var(--rule)}
+.ik td{padding:6px 8px;border-bottom:1px solid var(--rule)}
+.ik td.n,.ik th.n{text-align:right}
+#clusters tbody tr{cursor:pointer}
+#clusters tbody tr:hover td{background:#fafcfc}
+.ik tbody tr.sel td{background:#e8f2f2;font-weight:600}
+.ik tr.tot td{font-weight:600;border-top:1px solid var(--soft)}
+.ik-status{display:inline-block;padding:0 6px;border-radius:999px;font-size:12px;white-space:nowrap}
+.ik-status.k{color:var(--ok);border:1px solid currentColor}
+.ik-status.w{color:#a86a00;border:1px solid currentColor}
+.ik-q{margin-top:12px}
+.ik-q h3{font-size:13px;font-weight:600;margin:0 0 4px}
+.about{margin:18px 0 4px;border:1px solid var(--rule);border-radius:10px;font-size:14px;line-height:1.5}
+.about summary{cursor:pointer;list-style:none;padding:10px 14px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+.about summary::-webkit-details-marker{display:none}
+.about summary::before{content:"i";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;font-weight:700}
+.about[open] summary{border-bottom:1px solid var(--rule)}
+.about .in{padding:12px 14px 14px}
+.about p{margin:0 0 8px;color:var(--soft)}
+.about a{color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.site-foot{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 28px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-top:1px solid var(--rule);margin-top:18px}
+.site-foot img{height:44px;width:auto;display:block}
+.site-foot p{margin:0;color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
-<main class="ik">
-  <header class="ik-head" id="kop">
-    <h1>Interessescan autodelen, GMR</h1>
-    <p>Het grootste cluster in <b data-draw="gebied-naam">—</b> ligt in <b data-draw="top-kern">—</b>: <b data-draw="top-bel">—</b> belangstellende huishoudens op loopafstand van één punt, van wie <b data-draw="top-kar">—</b> willen helpen het op te zetten en <b data-draw="top-komen">—</b> zeggen naar een bijeenkomst te komen. Er zijn <b data-draw="top-kans">—</b> kansrijke clusters.</p>
-  </header>
+<header>
+<h1>Interesse in autodelen en bestaande deelauto’s in de Groene Metropoolregio</h1>
+<p class="sub">Waar wonen mensen die een deelauto willen, zijn er genoeg buren binnen loopafstand om samen te beginnen, en welke deelauto’s staan er al? Vul je adres in, of klik op een cluster om de huishoudens te zien.</p>
+<span class="demo">Voorbeelddata interessescan</span>
+</header>
 
-  <p class="ik-note">Voorbeelddata: fictieve reacties in de vorm van de vragenlijst van 2 november 2026 (e-mailadres en open antwoorden niet opgenomen), voor de acht gemeenten die belangstelling hebben getoond. Aangenomen is circa 200 reacties in Overbetuwe en hetzelfde responspercentage (ruim 0,8 procent van de adressen) elders, samen circa 800. Elke reactie telt als één huishouden en staat op het midden van zijn postcode 6. Adressen en postcodes zijn echt (BAG).</p>
+<div class="zoekbalk">
+<form class="zoek" id="zoek" autocomplete="on" role="search" aria-label="Deelauto's bij een adres zoeken">
+  <label>Straat en huisnummer<input name="straat" autocomplete="address-line1" placeholder="bijvoorbeeld Dorpsstraat 12" required></label>
+  <label>Plaats<input name="plaats" autocomplete="address-level2" placeholder="bijvoorbeeld Zetten" required></label>
+  <button type="submit">Zoek deelauto’s</button>
+</form>
+<div class="zoek-uit" id="zoek-uit" hidden aria-live="polite"></div>
+</div>
 
+<div class="kaartbalk">
   <label class="ik-gebied" id="gebied">Gemeente
   <select class="ik-select" aria-label="Gemeente">
     <option value="">Alle acht gemeenten</option>
@@ -92,83 +150,94 @@
     <option value="Doesburg">Doesburg</option>
     <option value="Mook en Middelaar">Mook en Middelaar</option>
   </select></label>
-
-  <section class="ik-tiles" id="kerncijfers">
-    <div class="ik-tile"><span>Reacties</span><b data-draw="kpi-resp">—</b></div>
-    <div class="ik-tile"><span>Belangstellende huishoudens</span><b data-draw="kpi-bel">—</b></div>
-    <div class="ik-tile"><span>Kartrekkers (vraag 12)</span><b data-draw="kpi-kar">—</b></div>
-    <div class="ik-tile"><span>Kansrijke clusters</span><b data-draw="kpi-kans">—</b></div>
-    <div class="ik-tile"><span>Clusters om warm te houden</span><b data-draw="kpi-warm">—</b></div>
-  </section>
-
-  <section class="ik-card" id="kaart">
-    <div class="ik-bar">
-      <h2>Clusters op loopafstand</h2>
-      <div class="ik-toggle" role="group" aria-label="Postcodeniveau">
-        <button type="button" data-niveau="pc4" aria-pressed="true">Postcode 4</button>
-        <button type="button" data-niveau="pc6" aria-pressed="false">Postcode 6</button>
-      </div>
-    </div>
-    <p>Een cirkel is een cluster: belangstellende huishoudens die binnen de geaccepteerde loopafstand van een gezamenlijke standplaats voor de deelauto wonen. Groen is kansrijk, oranje gestippeld warm houden; het getal is het aantal huishoudens. De kleur van een postcode 4-vlak is het totaal aantal belangstellenden in die postcode; bij postcode 6 per postcode 6-vlak (een stip voor een nieuwe postcode zonder CBS-vlak). Klik op een cluster om in te zoomen en de huishoudens die erbij horen te zien; klik op een vlak om de antwoorden van die postcode te zien.</p>
-    <button type="button" class="ik-picked" hidden><span data-draw="picked">—</span> ×</button>
-    <div class="ik-map" data-draw="kaart">Kaart laden…</div>
-    <div class="ik-legend" data-draw="legenda"></div>
-    <div class="ik-huis" id="huishoudens" hidden>
-      <span><b>Huishoudens in dit cluster, naar vraag 13 (bijeenkomst):</b></span>
-      <span><i class="ja"></i>Komt</span>
-      <span><i class="mis"></i>Misschien</span>
-      <span><i class="nee"></i>Komt niet</span>
-      <span><i class="kar"></i>Kartrekker (vraag 12)</span>
-      <span>Staan op het midden van hun postcode 6; meerdere in één postcode liggen in een kringetje.</span>
-    </div>
-  </section>
-
-  <div class="ik-grid">
-    <section class="ik-card" id="clusters">
-      <h2>Clusters</h2>
-      <p>Vuistregel uit het procesvoorstel, op loopafstand: <span data-draw="regel">—</span>. Een huishouden telt in één cluster. Geen harde drempel: weeg ook de kartrekkers en wie naar een bijeenkomst wil komen (de verwachte opkomst).</p>
-      <div class="ik-scroll">
-        <table>
-          <thead><tr>
-            <th>Cluster</th><th>Kern</th><th class="n">Huis&shy;houdens</th><th class="n">Ja, zeker</th><th class="n">Kar&shy;trekkers</th><th class="n">Komen naar avond</th><th>Status</th>
-          </tr></thead>
-          <tbody data-draw="tabel"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ik-card" id="opkomst">
-      <h2>Verwachte opkomst bewonersavond</h2>
-      <p>Per gemeente en dorpskern: belangstellende huishoudens (vraag 6 ja) en hoeveel daarvan zeggen naar een bijeenkomst te komen (vraag 13). Handig om te kiezen waar een avond loont en hoe groot de zaal moet zijn.</p>
-      <div class="ik-scroll">
-        <table>
-          <thead><tr>
-            <th>Kern</th><th class="n">Belang&shy;stellend</th><th class="n">Komt</th><th class="n">Mis&shy;schien</th><th class="n">Kar&shy;trekkers</th>
-          </tr></thead>
-          <tbody data-draw="opkomst"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="ik-card" id="antwoorden">
-      <h2>Antwoorden: <span class="ik-scope" data-draw="scope">—</span></h2>
-      <p>Aantal reacties per antwoord, volgens de vragenlijst van 2 november. Vraag 7 tot en met 11 alleen voor wie bij vraag 6 ja zei.</p>
-      <div data-draw="vragen" style="min-height: 20rem"></div>
-    </section>
+  <button type="button" class="ik-picked" hidden><span data-draw="picked">—</span> ×</button>
+  <div class="ik-toggle" role="group" aria-label="Postcodeniveau">
+    <button type="button" data-niveau="pc4" aria-pressed="true">Postcode 4</button>
+    <button type="button" data-niveau="pc6" aria-pressed="false">Postcode 6</button>
   </div>
+</div>
+<div id="map" data-draw="kaart" role="region" aria-label="Kaart met belangstelling voor autodelen per postcode, clusters op loopafstand en bestaande deelauto's"></div>
 
-  <footer>
-    Bronnen: postcode- en gemeentegrenzen CBS 2024 (via PDOK), adressen BAG (open dataset Nederlandse adressen en postcodes). Gemeentegrenzen zijn samengesteld uit postcodevlakken en wijken op enkele plekken iets af van de officiële grens. Afstanden zijn hemelsbreed.
-    Groene Metropoolregio Arnhem-Nijmegen, programma Slim &amp; Schoon Onderweg.
-  </footer>
+<main class="ik">
+<div class="scale">
+  <span class="ik-legend" data-draw="legenda"></span>
+  <span style="color:var(--ok)"><i class="c"></i><span style="color:var(--soft)">Kansrijk cluster: 15 of meer belangstellenden binnen 800 m lopen</span></span>
+  <span style="color:var(--warm)"><i class="c" style="border-style:dashed"></i><span style="color:var(--soft)">Warm houden: 5 tot 15</span></span>
+</div>
+<div class="ik-huis" id="huishoudens" hidden>
+  <span><b style="color:var(--ink)">Huishoudens in dit cluster, naar vraag 13 (bijeenkomst):</b></span>
+  <span><i class="ja"></i>Komt</span><span><i class="mis"></i>Misschien</span><span><i class="nee"></i>Komt niet</span><span><i class="kar"></i>Kartrekker (vraag 12)</span>
+  <span>Op het midden van hun postcode 6; meerdere in één postcode liggen in een kringetje.</span>
+</div>
+
+<h2>Bestaande deelauto’s</h2>
+<div class="legend" id="lagen">
+  <label><input type="checkbox" data-t="gw" checked><span class="swi" id="sw-gw" style="background:var(--gw)"></span><span>Greenwheels<small>openbare deelauto, vaste standplaats</small></span><span class="n" id="n-gw">–</span></label>
+  <label><input type="checkbox" data-t="mw" checked><span class="swi" id="sw-mw" style="background:var(--mw)"></span><span>MyWheels<small>openbare deelauto, standplaats of zone</small></span><span class="n" id="n-mw">–</span></label>
+  <label><input type="checkbox" data-t="ini" checked><span class="swi ini"></span><span>Bewonersinitiatieven<small>autodelen met de buurt; open ruit = in oprichting</small></span><span class="n" id="n-ini">–</span></label>
+  <label><input type="checkbox" data-t="sn"><span class="swi" id="sw-sn" style="background:var(--sn)"></span><span>SnappCar<small>particuliere auto’s te huur</small></span><span class="n" id="n-sn">–</span></label>
+</div>
+
+<h2>Belangstelling in cijfers</h2>
+<p class="ik-head-p">Het grootste cluster in <b data-draw="gebied-naam">—</b> ligt in <b data-draw="top-kern">—</b>: <b data-draw="top-bel">—</b> belangstellende huishoudens op loopafstand van één punt, van wie <b data-draw="top-kar">—</b> willen helpen het op te zetten en <b data-draw="top-komen">—</b> zeggen naar een bijeenkomst te komen. Er zijn <b data-draw="top-kans">—</b> kansrijke clusters.</p>
+<section class="ik-tiles" id="kerncijfers">
+  <div class="ik-tile"><span>Reacties</span><b data-draw="kpi-resp">—</b></div>
+  <div class="ik-tile"><span>Belangstellende huishoudens</span><b data-draw="kpi-bel">—</b></div>
+  <div class="ik-tile"><span>Kartrekkers (vraag 12)</span><b data-draw="kpi-kar">—</b></div>
+  <div class="ik-tile"><span>Kansrijke clusters</span><b data-draw="kpi-kans">—</b></div>
+  <div class="ik-tile"><span>Clusters om warm te houden</span><b data-draw="kpi-warm">—</b></div>
+</section>
+
+<div class="ik-grid">
+  <section class="ik-card" id="clusters">
+    <h3>Clusters</h3>
+    <p>Vuistregel uit het procesvoorstel: <span data-draw="regel">—</span>. Een huishouden telt in één cluster. Klik op een rij om het cluster op de kaart te zien.</p>
+    <div class="ik-scroll"><table><thead><tr><th>Cluster</th><th>Kern</th><th class="n">Huis&shy;houdens</th><th class="n">Ja, zeker</th><th class="n">Kar&shy;trekkers</th><th class="n">Komen naar avond</th><th>Status</th></tr></thead><tbody data-draw="tabel"></tbody></table></div>
+  </section>
+  <section class="ik-card" id="opkomst">
+    <h3>Verwachte opkomst bewonersavond</h3>
+    <p>Per gemeente en dorpskern: belangstellende huishoudens (vraag 6 ja) en hoeveel daarvan naar een bijeenkomst komen (vraag 13).</p>
+    <div class="ik-scroll"><table><thead><tr><th>Kern</th><th class="n">Belang&shy;stellend</th><th class="n">Komt</th><th class="n">Mis&shy;schien</th><th class="n">Kar&shy;trekkers</th></tr></thead><tbody data-draw="opkomst"></tbody></table></div>
+  </section>
+  <section class="ik-card" id="antwoorden">
+    <h3>Antwoorden: <span data-draw="scope">—</span></h3>
+    <p>Aantal reacties per antwoord, volgens de vragenlijst van 2 november. Vraag 7 tot en met 11 alleen voor wie bij vraag 6 ja zei.</p>
+    <div data-draw="vragen" style="min-height:20rem"></div>
+  </section>
+</div>
+
+<details class="about">
+<summary>Over deze kaart</summary>
+<div class="in">
+<p><b>Voorbeelddata.</b> De reacties zijn fictief, gemaakt in de vorm van de vragenlijst van de interessescan (2 november 2026), voor de acht gemeenten die belangstelling hebben getoond: circa 200 in Overbetuwe en hetzelfde responspercentage elders, samen circa 800. Elke reactie telt als één huishouden en staat op het midden van zijn postcode 6. Adressen en postcodes zijn echt (BAG).</p>
+<p><b>Clusters</b>: steeds het punt met de meeste belangstellenden binnen 800 meter lopen (circa 565 m hemelsbreed, omrijfactor 1,41) wordt een cluster; die huishoudens tellen daarna niet meer mee. Vanaf 5 huishoudens; 15 of meer is kansrijk. Geen harde drempel: weeg ook de kartrekkers en de verwachte opkomst.</p>
+<p><b>Bestaande deelauto’s</b>: Greenwheels, MyWheels, SnappCar en bewonersinitiatieven, live uit de <a href="https://gedragsbeweging.nl/deelautogmr">deelautokaart GMR</a>, die op de eerste van elke maand wordt bijgewerkt.</p>
+<p><b>Adres zoeken</b>: via de Locatieserver van PDOK (Kadaster). Het adres gaat alleen naar die zoekdienst en wordt nergens bewaard.</p>
+<p>Achtergrondkaart en gemeentegrenzen: PDOK (Kadaster). Postcodegrenzen: CBS 2024. Gemaakt door <a href="https://gedragsbeweging.nl/">Gedragsbeweging</a> voor de Groene Metropoolregio Arnhem-Nijmegen, programma Slim &amp; Schoon Onderweg.</p>
+</div>
+</details>
 </main>
+<div class="site-foot"><a href="https://gedragsbeweging.nl/" aria-label="Naar Gedragsbeweging"><img src="https://gedragsbeweging.nl/logo.png" alt="Gedragsbeweging, brengt beweging in mobiliteitsgedrag" width="480" height="110"></a><p id="upd">Deelauto’s worden geladen…</p></div>
+
 <script src="js/d3.min.js"></script>
-<script src="data/antwoorden_interessescan.js"></script>
+<script src="data/gemeenten.js"></script>
 <script src="data/adressen_pc6.js"></script>
+<script src="data/antwoorden_interessescan.js"></script>
 <script src="data/pc4_vlakken.js"></script>
 <script src="data/pc6_vlakken.js"></script>
-<script src="data/gemeenten.js"></script>
 <script src="js/runtime.js"></script>
 <script src="js/kaart.js"></script>
+<script src="js/leaflet-kaart.js"></script>
+<script src="js/adres.js"></script>
+<script>
+document.addEventListener('ik-autos', () => {
+  const L = window.ikAutoLijst();
+  for (const t of ['gw', 'mw', 'sn', 'ini']) { const el = document.getElementById('n-' + t); if (el) el.textContent = L.filter((x) => x.t === t).length; const sw = document.getElementById('sw-' + t); if (sw) sw.innerHTML = window.ikCar(window.ikC[t]); }
+  const D = dash.data('deelautos').data;
+  document.getElementById('upd').textContent = D && D.updated ? 'Deelauto’s: stand ' + new Date(D.updated).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+});
+document.getElementById('lagen').addEventListener('change', (e) => { const t = e.target.dataset.t; if (t && window.ikZetLaag) { window.ikZetLaag(t, e.target.checked); document.dispatchEvent(new Event('ik-lagen')); } });
+setTimeout(() => { const D = dash.data('deelautos'); if (D.status === 'ok' && D.data.fout) document.getElementById('upd').textContent = 'De deelauto’s konden niet worden geladen.'; }, 8000);
+</script>
 </body>
 </html>
